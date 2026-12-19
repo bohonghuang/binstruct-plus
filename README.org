@@ -1,0 +1,44 @@
+#+TITLE: Binstruct+
+A collection of useful extensions and tricks for [[https://github.com/bohonghuang/binstruct][Binstruct]].
+* Features
+1. Parameterized binary aliases that return the parsed value directly
+2. Variable-length vectors bounded by a byte count rather than an element count
+3. Fixed-byte-length UTF-8 strings without NUL termination or padding
+4. Unsigned variable-length quantities (VLQ), most significant group first
+* Installation
+Clone this repository and [[https://github.com/bohonghuang/binstruct][Binstruct]] into Quicklisp's =local-projects=
+directory. Follow Binstruct's installation instructions for its
+dependencies, then load this system with ~(ql:quickload :binstruct+)~.
+* Quickstart
+#+BEGIN_SRC lisp
+  (use-package '(:binstruct :binstruct+))
+
+  (defbinalias payload-size ()
+    (unsigned-byte 8))
+
+  (defbinstruct packet ()
+    (size 0 :type payload-size)
+    (values #() :type (simple-vector/byte-sized (vlq) size))
+    (label "" :type (simple-string/byte-sized 2)))
+
+  (defbinio packet (simple-array (unsigned-byte 8) (*)))
+
+  (let* ((packet (make-packet :size 3 :values #(1 128) :label "é"))
+         (bytes (write-packet nil packet)))
+    (assert (equalp bytes #(#x03 #x01 #x81 #x00 #xc3 #xa9)))
+    (assert (equalp (read-packet
+                     (coerce bytes '(simple-array (unsigned-byte 8) (*))))
+                    packet)))
+#+END_SRC
+
+For more examples, see [[file:test/byte-sized.lisp][byte-sized types]], [[file:test/vlq.lisp][VLQ]], and [[file:test/macro.lisp][binary aliases]] in the test suite.
+
+* Cheatsheet
+| Type or declaration                                      | Description                                           |
+|----------------------------------------------------------+-------------------------------------------------------|
+| ~(defbinalias (name (:type lisp-type)) (args ...) parser)~ | Give a parser a name and declare its Lisp result type |
+| ~(vector/byte-sized element size)~                         | A vector of elements occupying exactly ~size~ bytes     |
+| ~(simple-vector/byte-sized element size)~                  | The same layout, returned as a ~simple-vector~          |
+| ~(string/byte-sized size)~                                 | A UTF-8 string occupying exactly ~size~ bytes           |
+| ~(simple-string/byte-sized size)~                          | The same layout, returned as a ~simple-string~          |
+| ~(vlq)~                                                    | Unsigned VLQ with seven payload bits per byte         |
