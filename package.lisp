@@ -1,6 +1,9 @@
 (defpackage binstruct+
-  (:use #:cl #:alexandria #:parsonic #:binstruct)
+  (:use #:cl #:alexandria #:binstruct)
   (:export
+   #:babel-character
+   #:babel-string
+   #:simple-babel-string
    #:defbinalias
    #:vector/byte-sized
    #:simple-vector/byte-sized

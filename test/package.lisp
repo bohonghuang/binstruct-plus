@@ -1,5 +1,5 @@
 (defpackage binstruct+.test
-  (:use #:cl #:parachute #:parsonic #:binstruct #:binstruct+)
+  (:use #:cl #:parachute #:binstruct #:binstruct+)
   (:import-from #:binstruct.test #:is-rw-equalp))
 
 (in-package #:binstruct+.test)

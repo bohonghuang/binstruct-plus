@@ -1,0 +1,46 @@
+(in-package #:binstruct+.test)
+
+(defbinalias (encoded-character (:type character)) (encoding)
+  (babel-character encoding))
+
+(defbinio (encoded-character encoding) (simple-array (unsigned-byte 8) (*)))
+
+(defbinalias (encoded-string (:type string)) (encoding &optional length (unit :character))
+  (babel-string encoding length unit))
+
+(defbinio (encoded-string encoding &optional length (unit :character)) (simple-array (unsigned-byte 8) (*)))
+
+(defbinalias (simple-encoded-string (:type (simple-array character (*)))) (encoding &optional length (unit :character))
+  (simple-babel-string encoding length unit))
+
+(defbinio (simple-encoded-string encoding &optional length (unit :character)) (simple-array (unsigned-byte 8) (*)))
+
+(define-test babel :parent suite
+  (flet ((octets (&rest bytes) (coerce bytes '(simple-array (unsigned-byte 8) (*)))))
+    (is eql (code-char #x81) (read-encoded-character (octets #x81) :cp1252))
+    (dolist (pair '((#x80 . #\€) (#xff . #\ÿ)))
+      (is eql (cdr pair) (read-encoded-character (octets (car pair)) :cp1252))
+      (is equalp (octets (car pair)) (write-encoded-character nil (cdr pair) :cp1252)))
+    (let ((fixed (octets #x92 0 #xa9))
+          (text (coerce (list #\’ #\Null #\©) 'string))
+          (terminated (octets #x80 #xa9 0)))
+      (is equal "€©" (read-encoded-string (octets #x80 #xa9 0 #xff) :cp1252))
+      (is equalp terminated (write-encoded-string nil "€©" :cp1252))
+      (is equal "" (read-encoded-string (octets 0) :cp1252))
+      (is equalp (octets 0) (write-encoded-string nil "" :cp1252))
+      (is equal text (read-encoded-string fixed :cp1252 3))
+      (is equalp fixed (write-encoded-string nil text :cp1252 3))
+      (dolist (unit '(:character :byte))
+        (is equal text (read-encoded-string fixed :cp1252 3 unit))
+        (is equalp fixed (write-encoded-string nil text :cp1252 3 unit))
+        (is equal "" (read-encoded-string fixed :cp1252 0 unit))
+        (is equalp #() (write-encoded-string nil "" :cp1252 0 unit))
+        (let ((value (read-simple-encoded-string fixed :cp1252 3 unit)))
+          (true (typep value '(simple-array character (*))))
+          (is equal text value)
+          (is equalp fixed (write-simple-encoded-string nil value :cp1252 3 unit))))
+      (is equal "€©" (read-simple-encoded-string terminated :cp1252))
+      (is equalp terminated (write-simple-encoded-string nil "€©" :cp1252)))
+    (is equal "éA" (read-encoded-string (octets #xc3 #xa9 #x41 0 #xff) :utf-8))
+    (is equalp (octets #xc3 #xa9 #x41 0) (write-encoded-string nil "éA" :utf-8))
+    (fail (read-encoded-string (octets #x41) :cp1252) 'parse-error)))
