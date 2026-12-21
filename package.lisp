@@ -6,7 +6,8 @@
    #:babel-character
    #:babel-string
    #:simple-babel-string
-   #:defbinalias
+   #:vector/until
+   #:simple-vector/until
    #:vector/byte-sized
    #:simple-vector/byte-sized
    #:string/byte-sized
