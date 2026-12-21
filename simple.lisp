@@ -10,3 +10,9 @@
       `(defbinstruct (,name (:type ,type) (:constructor progn) (:conc-name nil))
          ,lambda-list
          (values nil :type ,parser)))))
+
+(defbinstruct (rw (:type t) (:constructor progn) (:conc-name nil)) (reader writer)
+  (%readp nil :type (map (null) (constantly t) (constantly nil)))
+  (values nil :type (ecase %readp
+                      ((t) (inline reader))
+                      ((nil) (inline writer)))))

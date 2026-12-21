@@ -2,17 +2,17 @@
   :description "Reusable binary types for binstruct."
   :depends-on (#:alexandria #:binstruct)
   :components ((:file "package")
-               (:file "macro" :depends-on ("package"))
-               (:file "babel" :depends-on ("package" "macro"))
-               (:file "vlq" :depends-on ("package" "macro"))
-               (:file "byte-sized" :depends-on ("package" "macro")))
+               (:file "simple" :depends-on ("package"))
+               (:file "babel" :depends-on ("package" "simple"))
+               (:file "vlq" :depends-on ("package" "simple"))
+               (:file "byte-sized" :depends-on ("package" "simple")))
   :in-order-to ((test-op (test-op #:binstruct+/test))))
 
 (defsystem binstruct+/test
   :depends-on (#:binstruct+ #:binstruct/test #:babel)
   :pathname "test/"
   :components ((:file "package")
-               (:file "macro" :depends-on ("package"))
+               (:file "simple" :depends-on ("package"))
                (:file "byte-sized" :depends-on ("package"))
                (:file "babel" :depends-on ("package"))
                (:file "vlq" :depends-on ("package")))
