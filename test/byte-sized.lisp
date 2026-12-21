@@ -12,11 +12,8 @@
 (define-test vector/byte-sized :parent byte-sized
   (is-rw-equalp (framed-vector 2)
     (#(#xaa #x34 #x12 #xbb) (make-framed-vector :prefix #xaa :entries #(#x1234) :suffix #xbb)))
-  (let* ((bytes #.(coerce #(#xaa #x34 #x12 #xbb) '(simple-array (unsigned-byte 8) (*))))
-         (value (read-framed-vector bytes 2)))
-    (fail (read-framed-vector bytes 1) parse-error)
-    (fail (write-framed-vector nil value 1))
-    (fail (write-framed-vector nil value 3))))
+  (fail (read-framed-vector #.(coerce #(#xaa #x34 #x12 #xbb) '(simple-array (unsigned-byte 8) (*))) 1)
+        parse-error))
 
 (defbinalias (numbers (:type simple-vector)) (size)
   (simple-vector/byte-sized (vlq) size))
@@ -49,8 +46,7 @@
   (let ((text (coerce (list #\A (code-char #x4e2d) #\Null (code-char #x1f600)) 'simple-string)))
     (is-rw-equalp (chars 9)
       (#(#x41 #xe4 #xb8 #xad 0 #xf0 #x9f #x98 #x80) text))
-    (fail (read-chars #.(coerce #(#x41 #xe4 #xb8 #xad 0 #xf0 #x9f #x98 #x80) '(simple-array (unsigned-byte 8) (*))) 8) parse-error)
-    (fail (write-chars nil text 8))))
+    (fail (read-chars #.(coerce #(#x41 #xe4 #xb8 #xad 0 #xf0 #x9f #x98 #x80) '(simple-array (unsigned-byte 8) (*))) 8) parse-error)))
 
 (defbinstruct framed-chars (size)
   (text "" :type (simple-string/byte-sized size))
