@@ -15,8 +15,10 @@
 (defbinalias (simple-vector/byte-sized (:type simple-vector)) (element size)
   (map (vector/byte-sized (inline element) size) (rcurry #'coerce 'simple-vector)))
 
-(defbinalias (simple-string/byte-sized (:type simple-string)) (size)
-  (map (simple-vector/byte-sized character size) (rcurry #'coerce 'simple-string)))
+(defbinalias (simple-string/byte-sized (:type simple-string)) (&optional size)
+  (ecase (null size)
+    ((t) simple-string)
+    ((nil) (map (simple-vector/byte-sized character size) (rcurry #'coerce 'simple-string)))))
 
-(defbinalias (string/byte-sized (:type string)) (size)
+(defbinalias (string/byte-sized (:type string)) (&optional size)
   (simple-string/byte-sized size))

@@ -27,11 +27,18 @@
   (text "" :type (simple-string/byte-sized size))
   (tail 0 :type (unsigned-byte 8)))
 
+(defbinstruct string-right-trim-struct (size)
+  (text "" :type (string-right-trim "é" (simple-string/byte-sized size)))
+  (tail 0 :type (unsigned-byte 8)))
+
 (define-test simple-string/byte-sized :parent byte-sized
   (is-rw-equalp (simple-string/byte-sized-alias 0)
     (#() ""))
   (is-rw-equalp (simple-string/byte-sized-alias 9)
     (#(#x41 #xe4 #xb8 #xad 0 #xf0 #x9f #x98 #x80)
       (coerce (list #\A #\中 #\Null #\😀) 'simple-string)))
+  (is-rw-equalp (string-right-trim-struct 7)
+    (#(#xe4 #xb8 #x96 #xc3 #xa9 #xc3 #xa9 #xff)
+      (make-string-right-trim-struct :text "世" :tail #xff)))
   (is-rw-equalp (simple-string/byte-sized-struct 2)
     (#(#xc3 #xa9 #xff) (make-simple-string/byte-sized-struct :text "é" :tail #xff))))

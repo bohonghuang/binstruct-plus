@@ -9,9 +9,17 @@
 (defbinalias (simple-encoded-string (:type (simple-array character (*)))) (encoding &optional length (unit :character))
   (simple-babel-string encoding length unit))
 
+(defbinstruct babel-string-right-trim-struct (encoding length size)
+  (terminated "" :type (string-right-trim (babel-string encoding)))
+  (characters "" :type (string-right-trim (babel-string encoding length)))
+  (bytes "" :type (string-right-trim "é" (babel-string encoding size :byte))))
+
 (define-test babel :parent suite)
 
 (define-test babel-string :parent babel
+  (is-rw-equalp (babel-string-right-trim-struct :utf-8 3 5)
+    (#(#x41 0 #xc3 #xa9 0 0 #x42 #xc3 #xa9 #xc3 #xa9)
+     (make-babel-string-right-trim-struct :terminated "A" :characters "é" :bytes "B")))
   (is-rw-equalp (encoded-string :cp1252)
     (#(#x80 #xa9 0 #xff) "€©")
     (#(0) ""))
