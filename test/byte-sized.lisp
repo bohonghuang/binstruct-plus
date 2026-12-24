@@ -28,7 +28,7 @@
   (tail 0 :type (unsigned-byte 8)))
 
 (defbinstruct string-right-trim-struct (size)
-  (text "" :type (string-right-trim "é" (simple-string/byte-sized size)))
+  (text "" :type (string-right-trim (simple-string/byte-sized size) "é"))
   (tail 0 :type (unsigned-byte 8)))
 
 (define-test simple-string/byte-sized :parent byte-sized

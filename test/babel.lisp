@@ -12,7 +12,7 @@
 (defbinstruct babel-string-right-trim-struct (encoding length size)
   (terminated "" :type (string-right-trim (babel-string encoding)))
   (characters "" :type (string-right-trim (babel-string encoding length)))
-  (bytes "" :type (string-right-trim "é" (babel-string encoding size :byte))))
+  (bytes "" :type (string-right-trim (babel-string encoding size :byte) "é")))
 
 (define-test babel :parent suite)
 
